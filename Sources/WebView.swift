@@ -32,9 +32,7 @@ struct WebView: UIViewRepresentable {
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.isOpaque = false
         web.backgroundColor = .black
-        #if DEBUG
-        web.isInspectable = true   // debug lewat Safari > Develop di Mac
-        #endif
+        web.isInspectable = true   // debug lewat Safari > Develop di Mac (juga di Release)
         web.load(URLRequest(url: url))
         return web
     }
