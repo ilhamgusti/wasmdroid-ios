@@ -1,0 +1,43 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build (no code signing)
+        run: |
+          xcodebuild \
+            -project WasmdroidApp.xcodeproj \
+            -target WasmdroidApp \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/WasmdroidApp.app Payload/
+          zip -qr WasmdroidApp-unsigned.ipa Payload
+          ls -lh WasmdroidApp-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WasmdroidApp-unsigned
+          path: WasmdroidApp-unsigned.ipa
